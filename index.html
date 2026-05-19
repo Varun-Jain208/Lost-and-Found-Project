@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Findora — Campus Lost & Found</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+
+<div class="overlay" id="authOverlay">
+  <div class="modal">
+    <button class="modal-x" onclick="closeAuth()">✕</button>
+    <div class="modal-gem">🔍</div>
+    <h2>Welcome to Findora</h2>
+    <p class="msub">Your campus lost &amp; found portal</p>
+
+    <div class="tab-row">
+      <button class="t-btn ton" id="tLogin"  onclick="switchAuth('login')">Log In</button>
+      <button class="t-btn"     id="tSignup" onclick="switchAuth('signup')">Sign Up</button>
+    </div>
+
+    <!-- LOGIN -->
+    <div class="aform on" id="loginForm">
+      <div class="fg">
+        <label>College Email</label>
+        <input class="fi" type="email" id="lEmail" placeholder="you@college.edu"/>
+      </div>
+      <div class="fg">
+        <label>Password</label>
+        <input class="fi" type="password" id="lPass" placeholder="••••••••"/>
+      </div>
+      <button class="btn-solid" style="width:100%;padding:12px;" onclick="doLogin()">Log In →</button>
+      <p class="msplit">No account? <a class="mlink" onclick="switchAuth('signup')">Sign up free</a></p>
+    </div>
+
+    <!-- SIGNUP -->
+    <div class="aform" id="signupForm">
+      <div class="fg">
+        <label>Full Name</label>
+        <input class="fi" type="text" id="sName" placeholder="Your full name"/>
+      </div>
+      <div class="fg">
+        <label>College / University</label>
+        <input class="fi" type="text" id="sCollege" placeholder="e.g. Delhi University, VIT"/>
+      </div>
+      <div class="fg">
+        <label>College Email</label>
+        <input class="fi" type="email" id="sEmail" placeholder="you@college.edu"/>
+      </div>
+      <div class="fg">
+        <label>Password</label>
+        <input class="fi" type="password" id="sPass" placeholder="Create a password"/>
+      </div>
+      <button class="btn-solid" style="width:100%;padding:12px;" onclick="doSignup()">Create Account →</button>
+      <p class="msplit">Have an account? <a class="mlink" onclick="switchAuth('login')">Log in</a></p>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════
+     LIGHTBOX
+══════════════════════════════ -->
+<div class="lightbox" id="lightbox">
+  <button class="lb-close" onclick="closeLB()">✕</button>
+  <img id="lbImg" src="" alt=""/>
+</div>
+
+<!-- ══════════════════════════════
+     PAGE 1 — HOME
+══════════════════════════════ -->
+<div class="page active" id="pgHome">
+
+  <!-- NAV -->
+  <nav class="topbar">
+    <a class="topbar-brand" href="#" onclick="return false;">
+      <div class="brand-gem">🔍</div>
+      <div>
+        <div class="brand-name">Findora</div>
+        <div class="brand-tag">Lost &amp; Found</div>
+      </div>
+    </a>
+    <div class="topbar-mid">
+      <button class="nav-pill" onclick="scrollToId('listings-home')">Browse Items</button>
+      <button class="nav-pill" onclick="goPage('pgLost')">Report Lost</button>
+      <button class="nav-pill" onclick="goPage('pgFound')">Report Found</button>
+      <button class="nav-pill" onclick="scrollToId('how-it-works')">How It Works</button>
+    </div>
+    <div class="topbar-right">
+      <button class="theme-btn" onclick="toggleTheme()" title="Toggle dark/light mode">
+        <span class="ico-sun">☀️</span>
+        <span class="ico-moon">🌙</span>
+      </button>
+      <div id="authBtns" style="display:flex;gap:8px;">
+        <button class="btn-ghost" onclick="openAuth('login')">Log In</button>
+        <button class="btn-solid" onclick="openAuth('signup')">Sign Up</button>
+      </div>
+      <div class="user-chip" id="uChip">
+        <div class="u-avatar" id="uAv">U</div>
+        <span class="u-name" id="uNm">User</span>
+        <button class="btn-out" onclick="doLogout()">Logout</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-eyebrow">✦ Built for every campus. Powered by community.</div>
+    <h1>Every lost item has<br/>a story. Let's <em>finish</em> it.</h1>
+    <p class="hero-sub">Because that jacket, notebook, or ID card meant something — Findora turns your campus community into a recovery network, one report at a time.</p>
+
+    <div class="action-row">
+      <div class="act-card lost-act" onclick="goPage('pgLost')">
+        <div class="act-icon">😟</div>
+        <h3>I Lost Something</h3>
+        <p>Post a report about your missing item and let your campus community help you find it.</p>
+        <button class="act-pill" onclick="event.stopPropagation(); goPage('pgLost')">Report Lost Item →</button>
+      </div>
+      <div class="act-card found-act" onclick="goPage('pgFound')">
+        <div class="act-icon">🎉</div>
+        <h3>I Found Something</h3>
+        <p>Found something on campus? Let the owner know so they can come and collect it.</p>
+        <button class="act-pill" onclick="event.stopPropagation(); goPage('pgFound')">Report Found Item →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <div class="stats-section">
+    <div class="stats-grid">
+
+      <div class="stat-card">
+        <span class="sc-tip">Total reports submitted this semester</span>
+        <div class="stat-icon-wrap">📋</div>
+        <div class="sc-num" id="cnt1" data-target="248">0</div>
+        <div class="sc-label">Items Reported</div>
+      </div>
+
+      <div class="stat-card">
+        <span class="sc-tip">Items reunited with their owners</span>
+        <div class="stat-icon-wrap">🤝</div>
+        <div class="sc-num" data-target="183">0</div>
+        <div class="sc-label">Successfully Returned</div>
+      </div>
+
+      <div class="stat-card">
+        <span class="sc-tip">% of reported items recovered</span>
+        <div class="stat-icon-wrap">📈</div>
+        <div class="sc-num" data-target="74" data-suffix="%">0<span class="sc-suffix">%</span></div>
+        <div class="sc-label">Recovery Rate</div>
+      </div>
+
+      <div class="stat-card">
+        <span class="sc-tip">Buildings covered across campus</span>
+        <div class="stat-icon-wrap">🏛️</div>
+        <div class="sc-num" data-target="12">0</div>
+        <div class="sc-label">Campus Buildings</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- LISTINGS -->
+  <div class="listings-wrap" id="listings-home">
+    <div class="sec-head">
+      <div class="sec-head-text">
+        <h2>Recent Reports</h2>
+        <p>Browse lost &amp; found items across campus</p>
+      </div>
+      <div class="filter-row">
+        <button class="fchip fc-all on-all"   onclick="doFilter('all',this)">🗂 All</button>
+        <button class="fchip fc-lost"          onclick="doFilter('lost',this)">😟 Lost</button>
+        <button class="fchip fc-found"         onclick="doFilter('found',this)">🎉 Found</button>
+        <button class="fchip fc-bags"          onclick="doFilter('bags',this)">🎒 Bags</button>
+        <button class="fchip fc-elec"          onclick="doFilter('electronics',this)">📱 Electronics</button>
+        <button class="fchip fc-books"         onclick="doFilter('books',this)">📚 Books</button>
+      </div>
+    </div>
+
+    <!-- SEARCH BAR -->
+    <div class="search-wrap">
+      <span class="search-ico">🔍</span>
+      <input class="search-input" id="searchInput" type="text"
+             placeholder="Search by item name, location, description…"
+             oninput="doSearch(this.value)"/>
+      <span class="search-count" id="searchCount"></span>
+      <button class="search-clear" id="searchClear" onclick="clearSearch()">✕ Clear</button>
+    </div>
+
+    <div class="items-grid" id="itemsGrid"></div>
+  </div>
+
+  <!-- HOW IT WORKS -->
+  <div class="hiw-section" id="how-it-works">
+    <div class="hiw-inner">
+      <div class="hiw-head">
+        <h2>How It Works</h2>
+        <p>4 simple steps to find or return items</p>
+      </div>
+      <div class="hiw-steps">
+
+        <div class="hiw-step">
+          <div class="hiw-num">1</div>
+          <div class="hiw-txt">
+            <h4>Click Lost or Found</h4>
+            <p>Open the reporting form from the homepage by choosing whether you lost or found an item.</p>
+          </div>
+        </div>
+
+        <div class="hiw-connector"></div>
+
+        <div class="hiw-step">
+          <div class="hiw-num">2</div>
+          <div class="hiw-txt">
+            <h4>Fill Details</h4>
+            <p>Describe the item, select its category, add your location and optionally upload a photo.</p>
+          </div>
+        </div>
+
+        <div class="hiw-connector"></div>
+
+        <div class="hiw-step">
+          <div class="hiw-num">3</div>
+          <div class="hiw-txt">
+            <h4>Browse &amp; Search</h4>
+            <p>Look through the listings using filters — All, Lost, Found, Bags, Electronics, Books — to find a match.</p>
+          </div>
+        </div>
+
+        <div class="hiw-connector"></div>
+
+        <div class="hiw-step">
+          <div class="hiw-num">4</div>
+          <div class="hiw-txt">
+            <h4>Connect &amp; Collect</h4>
+            <p>Reach out via the contact details provided and meet up safely on campus to reunite with your belonging.</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="ft-grid">
+      <div class="ft-brand">
+        <div class="brand-gem" style="width:38px;height:38px;">🔍</div>
+        <h3>Findora</h3>
+        <p>A trusted lost &amp; found platform built for campus communities. Helping students reconnect with their belongings since 2024.</p>
+      </div>
+      <div class="ft-col">
+        <h4>Navigate</h4>
+        <a onclick="window.scrollTo({top:0,behavior:'smooth'})">Home</a>
+        <a onclick="scrollToId('listings-home')">Browse Items</a>
+        <a onclick="goPage('pgLost')">Report Lost</a>
+        <a onclick="goPage('pgFound')">Report Found</a>
+        <a onclick="scrollToId('how-it-works')">How It Works</a>
+      </div>
+      <div class="ft-col">
+        <h4>Support</h4>
+        <a onclick="scrollToId('how-it-works')">How It Works</a>
+        <a href="#">FAQ</a>
+        <a href="#">Contact Us</a>
+        <a href="#">Privacy Policy</a>
+      </div>
+      <div class="ft-col">
+        <h4>Campus</h4>
+        <a href="#">Campus Map</a>
+        <a href="#">Security Office</a>
+        <a href="#">Admin Login</a>
+        <a href="#">Partner Colleges</a>
+      </div>
+    </div>
+    <div class="ft-bottom">
+      <p>© 2025 Findora. Made with 💚 for campus communities.</p>
+      <div class="ft-socials">
+        <a class="soc" href="#">📘</a>
+        <a class="soc" href="#">🐦</a>
+        <a class="soc" href="#">📸</a>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<!-- ══════════════════════════════
+     PAGE 2 — LOST FORM
+══════════════════════════════ -->
+<div class="page hidden-right" id="pgLost">
+  <nav class="topbar">
+    <a class="topbar-brand" href="#" onclick="return false;">
+      <div class="brand-gem">🔍</div>
+      <div>
+        <div class="brand-name">Findora</div>
+        <div class="brand-tag">Lost &amp; Found</div>
+      </div>
+    </a>
+    <div class="topbar-mid"></div>
+    <div class="topbar-right">
+      <button class="theme-btn" onclick="toggleTheme()" title="Toggle dark/light mode">
+        <span class="ico-sun">☀️</span>
+        <span class="ico-moon">🌙</span>
+      </button>
+      <div id="authBtns2" style="display:flex;gap:8px;">
+        <button class="btn-ghost" onclick="openAuth('login')">Log In</button>
+        <button class="btn-solid" onclick="openAuth('signup')">Sign Up</button>
+      </div>
+      <div class="user-chip" id="uChip2">
+        <div class="u-avatar" id="uAv2">U</div>
+        <span class="u-name" id="uNm2">User</span>
+        <button class="btn-out" onclick="doLogout()">Logout</button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="back-bar">
+    <button class="btn-back" onclick="goHome()">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M9 2L4 7l5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Back to Home
+    </button>
+  </div>
+
+  <div class="form-page-inner">
+    <div class="fp-header">
+      <div class="fp-hicon tp-lost">😟</div>
+      <div class="fp-htxt">
+        <h2>Report a Lost Item</h2>
+        <p>Fill in the details below so the community can help you find it</p>
+      </div>
+    </div>
+
+    <!-- FORM WRAP -->
+    <div id="lostFormWrap">
+      <div class="form-card">
+        <div class="fgrid">
+          <div class="fg">
+            <label>Item Name <span class="req">*</span></label>
+            <input class="fi" type="text" id="lItemName" placeholder="e.g. Blue Backpack"/>
+          </div>
+          <div class="fg">
+            <label>Category <span class="req">*</span></label>
+            <select class="fs" id="lCat">
+              <option value="">Select category</option>
+              <option value="bags">Bag / Backpack</option>
+              <option value="electronics">Electronics</option>
+              <option value="books">Books / Notes</option>
+              <option value="clothing">Clothing</option>
+              <option value="accessories">Accessories / Jewellery</option>
+              <option value="id">ID / Cards</option>
+              <option value="keys">Keys</option>
+              <option value="bottle">Water Bottle</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+          <div class="fg">
+            <label>Date Lost <span class="req">*</span></label>
+            <input class="fi" type="date" id="lDate"/>
+          </div>
+          <div class="fg">
+            <label>Location / Building <span class="req">*</span></label>
+            <select class="fs" id="lLoc">
+              <option value="">Select location</option>
+              <optgroup label="Common Areas">
+                <option>Cafeteria / Food Court</option>
+                <option>Admin Block</option>
+                <option>Main Gate / Entrance</option>
+                <option>Parking Area</option>
+                <option>Health Center</option>
+                <option>Innovation and Incubation Center</option>
+                <option>Convenience Store</option>
+                <option>α-Zone</option>
+                <option>β-Zone</option>
+                <option>Gate no-4</option>
+                <option>Square One</option>
+                <option>Square Two</option>
+                <option>Chitkara Woods</option>
+              </optgroup>
+              <optgroup label="Academic Blocks">
+                <option>Martin Luther Block</option>
+                <option>Rockfeller Block</option>
+                <option>Turing Block</option>
+                <option>Turing Extension</option>
+                <option>Babbage Block</option>
+                <option>Darwin Block</option>
+                <option>Picasso Block</option>
+                <option>Le Corbusier Block</option>
+                <option>Edison Block</option>
+                <option>Newton Block</option>
+                <option>De Morgan Block</option>
+                <option>Flemming Block</option>
+                <option>Escoffier Block</option>
+                <option>Library</option>
+              </optgroup>
+              <optgroup label="Sports">
+                <option>Spartarium</option>
+                <option>Gym</option>
+                <option>Basketball Court</option>
+                <option>Volleyball Court</option>
+                <option>Zero Ground</option>
+                <option>Amega Ground</option>
+              </optgroup>
+              <optgroup label="Seminar Halls">
+                <option>Faraday Hall (Edison)</option>
+                <option>Pierre Hall (Le Corbusier)</option>
+                <option>Einstein Hall (Galileo)</option>
+                <option>Plato Hall (Square One)</option>
+                <option>Auditorium</option>
+              </optgroup>
+            </select>
+          </div>
+          <div class="fg fcol2">
+            <label>Description <span class="req">*</span></label>
+            <textarea class="fta" id="lDesc" placeholder="Colour, size, brand, any unique marks or identifiers…"></textarea>
+          </div>
+          <div class="fg">
+            <label>Your Name <span class="req">*</span></label>
+            <input class="fi" type="text" id="lOwner" placeholder="Full name"/>
+          </div>
+          <div class="fg">
+            <label>Contact Email <span class="req">*</span></label>
+            <input class="fi" type="email" id="lMail" placeholder="you@college.edu"/>
+          </div>
+          <div class="fg fcol2">
+            <label>Upload Image <span style="color:var(--muted);font-weight:400;">(optional)</span></label>
+            <div class="upload-zone" id="lUpZone">
+              <input type="file" accept="image/*" id="lImgIn" onchange="handleUpload('lost',event)"/>
+              <div class="uz-ico">📷</div>
+              <div class="uz-title">Drag &amp; drop or <span class="uz-hi">browse</span></div>
+              <div class="uz-sub">PNG, JPG, WEBP — up to 10 MB</div>
+            </div>
+            <div class="prev-strip" id="lPrevStrip">
+              <div class="ps-top">
+                <span class="ps-lbl">📎 Uploaded Image</span>
+                <div class="ps-acts">
+                  <button class="btn-prev-img" onclick="openLB('lost')">🔍 Preview Image</button>
+                  <button class="btn-rem-img"  onclick="removeImg('lost')">✕ Remove</button>
+                </div>
+              </div>
+              <img class="prev-img" id="lThumb" src="" alt=""/>
+              <div class="prev-fn" id="lFn"></div>
+            </div>
+          </div>
+        </div>
+        <div class="form-foot">
+          <button class="btn-can" onclick="goHome()">Cancel</button>
+          <button class="btn-sub-lost" onclick="submitReport('lost')">Submit Lost Report →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUCCESS -->
+    <div class="success-state" id="lostSuccess">
+      <div class="suc-ring lost-ring">✅</div>
+      <h3>Lost Item Reported!</h3>
+      <p>Your report is now live on campus. Fingers crossed someone finds it soon!</p>
+      <div class="suc-btns">
+        <button class="btn-another" onclick="resetReport('lost')">Report Another</button>
+        <button class="btn-sub-lost" onclick="goHome()">← Back to Home</button>
+      </div>
+
+      <!-- SIMILAR FOUND ITEMS -->
+      <div class="similar-panel" id="similarPanel">
+        <h3>🎯 Similar Found Items Nearby</h3>
+        <p class="sim-sub">These found reports might match what you lost — check them out!</p>
+        <div class="sim-grid" id="simGrid"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════
+     PAGE 3 — FOUND FORM
+══════════════════════════════ -->
+<div class="page hidden-right" id="pgFound">
+  <nav class="topbar">
+    <a class="topbar-brand" href="#" onclick="return false;">
+      <div class="brand-gem">🔍</div>
+      <div>
+        <div class="brand-name">Findora</div>
+        <div class="brand-tag">Lost &amp; Found</div>
+      </div>
+    </a>
+    <div class="topbar-mid"></div>
+    <div class="topbar-right">
+      <button class="theme-btn" onclick="toggleTheme()" title="Toggle dark/light mode">
+        <span class="ico-sun">☀️</span>
+        <span class="ico-moon">🌙</span>
+      </button>
+      <div id="authBtns3" style="display:flex;gap:8px;">
+        <button class="btn-ghost" onclick="openAuth('login')">Log In</button>
+        <button class="btn-solid" onclick="openAuth('signup')">Sign Up</button>
+      </div>
+      <div class="user-chip" id="uChip3">
+        <div class="u-avatar" id="uAv3">U</div>
+        <span class="u-name" id="uNm3">User</span>
+        <button class="btn-out" onclick="doLogout()">Logout</button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="back-bar">
+    <button class="btn-back" onclick="goHome()">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M9 2L4 7l5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Back to Home
+    </button>
+  </div>
+
+  <div class="form-page-inner">
+    <div class="fp-header">
+      <div class="fp-hicon tp-found">🎉</div>
+      <div class="fp-htxt">
+        <h2>Report a Found Item</h2>
+        <p>Help reunite this item with its rightful owner</p>
+      </div>
+    </div>
+
+    <div id="foundFormWrap">
+      <div class="form-card">
+        <div class="fgrid">
+          <div class="fg">
+            <label>Item Name <span class="req">*</span></label>
+            <input class="fi" type="text" id="fItemName" placeholder="e.g. Red Umbrella"/>
+          </div>
+          <div class="fg">
+            <label>Category <span class="req">*</span></label>
+            <select class="fs" id="fCat">
+              <option value="">Select category</option>
+              <option value="bags">Bag / Backpack</option>
+              <option value="electronics">Electronics</option>
+              <option value="books">Books / Notes</option>
+              <option value="clothing">Clothing</option>
+              <option value="accessories">Accessories / Jewellery</option>
+              <option value="id">ID / Cards</option>
+              <option value="keys">Keys</option>
+              <option value="bottle">Water Bottle</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+          <div class="fg">
+            <label>Date Found <span class="req">*</span></label>
+            <input class="fi" type="date" id="fDate"/>
+          </div>
+          <div class="fg">
+            <label>Where Found <span class="req">*</span></label>
+            <select class="fs" id="fLoc">
+              <option value="">Select location</option>
+              <optgroup label="Common Areas">
+                <option>Cafeteria / Food Court</option>
+                <option>Admin Block</option>
+                <option>Main Gate / Entrance</option>
+                <option>Parking Area</option>
+                <option>Health Center</option>
+                <option>Innovation and Incubation Center</option>
+                <option>Convenience Store</option>
+                <option>α-Zone</option>
+                <option>β-Zone</option>
+                <option>Gate no-4</option>
+                <option>Square One</option>
+                <option>Square Two</option>
+                <option>Chitkara Woods</option>
+              </optgroup>
+              <optgroup label="Academic Blocks">
+                <option>Martin Luther Block</option>
+                <option>Rockfeller Block</option>
+                <option>Turing Block</option>
+                <option>Turing Extension</option>
+                <option>Babbage Block</option>
+                <option>Darwin Block</option>
+                <option>Picasso Block</option>
+                <option>Le Corbusier Block</option>
+                <option>Edison Block</option>
+                <option>Newton Block</option>
+                <option>De Morgan Block</option>
+                <option>Flemming Block</option>
+                <option>Escoffier Block</option>
+                <option>Library</option>
+              </optgroup>
+              <optgroup label="Sports">
+                <option>Spartarium</option>
+                <option>Gym</option>
+                <option>Basketball Court</option>
+                <option>Volleyball Court</option>
+                <option>Zero Ground</option>
+                <option>Amega Ground</option>
+              </optgroup>
+              <optgroup label="Seminar Halls">
+                <option>Faraday Hall (Edison)</option>
+                <option>Pierre Hall (Le Corbusier)</option>
+                <option>Einstein Hall (Galileo)</option>
+                <option>Plato Hall (Square One)</option>
+                <option>Auditorium</option>
+              </optgroup>
+            </select>
+          </div>
+          <div class="fg">
+            <label>Currently Stored At</label>
+            <input class="fi" type="text" id="fStorage" placeholder="e.g. Security Desk, Room 201"/>
+          </div>
+          <div class="fg">
+            <label>Your Name <span class="req">*</span></label>
+            <input class="fi" type="text" id="fOwner" placeholder="Full name"/>
+          </div>
+          <div class="fg fcol2">
+            <label>Description <span class="req">*</span></label>
+            <textarea class="fta" id="fDesc" placeholder="Colour, size, condition, any visible labels or markings…"></textarea>
+          </div>
+          <div class="fg">
+            <label>Contact Email <span class="req">*</span></label>
+            <input class="fi" type="email" id="fMail" placeholder="you@college.edu"/>
+          </div>
+          <div class="fg">
+            <label>Contact Phone <span style="color:var(--muted);font-weight:400;">(optional)</span></label>
+            <input class="fi" type="tel" id="fPhone" placeholder="+91 XXXXX XXXXX"/>
+          </div>
+          <div class="fg fcol2">
+            <label>Upload Image <span style="color:var(--sage);font-weight:400;">(recommended)</span></label>
+            <div class="upload-zone" id="fUpZone">
+              <input type="file" accept="image/*" id="fImgIn" onchange="handleUpload('found',event)"/>
+              <div class="uz-ico">📷</div>
+              <div class="uz-title">Drag &amp; drop or <span class="uz-hi">browse</span></div>
+              <div class="uz-sub">PNG, JPG, WEBP — up to 10 MB</div>
+            </div>
+            <div class="prev-strip" id="fPrevStrip">
+              <div class="ps-top">
+                <span class="ps-lbl">📎 Uploaded Image</span>
+                <div class="ps-acts">
+                  <button class="btn-prev-img" onclick="openLB('found')">🔍 Preview Image</button>
+                  <button class="btn-rem-img"  onclick="removeImg('found')">✕ Remove</button>
+                </div>
+              </div>
+              <img class="prev-img" id="fThumb" src="" alt=""/>
+              <div class="prev-fn" id="fFn"></div>
+            </div>
+          </div>
+        </div>
+        <div class="form-foot">
+          <button class="btn-can" onclick="goHome()">Cancel</button>
+          <button class="btn-sub-found" onclick="submitReport('found')">Submit Found Report →</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="success-state" id="foundSuccess">
+      <div class="suc-ring found-ring">🎊</div>
+      <h3>Found Item Reported!</h3>
+      <p>Thank you for your kindness! The owner can now see your report and reach out.</p>
+      <div class="suc-btns">
+        <button class="btn-another" onclick="resetReport('found')">Report Another</button>
+        <button class="btn-sub-found" onclick="goHome()">← Back to Home</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<div class="toast-bar" id="toast">
+  <span id="tIco">✅</span>
+  <span id="tMsg">Done!</span>
+</div>
+
+
+<script src="script.js"></script>
+</body>
+</html>
